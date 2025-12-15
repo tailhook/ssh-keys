@@ -37,7 +37,7 @@ pub fn parse_public_key(line: &str) -> Result<PublicKey, Error> {
 
     let mut cur = Cursor::new(&buf);
     let int_kind = cur.read_string()?;
-    if int_kind != int_kind {
+    if int_kind != kind {
         return Err(Error::InvalidFormat);
     }
 

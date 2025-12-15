@@ -4,7 +4,7 @@ use std::fs::File;
 
 extern crate ssh_keys;
 
-use ssh_keys::PublicKey;
+use ssh_keys::{PublicKey, Error};
 
 
 fn read_file<T: AsRef<Path>>(path: T) -> String {
@@ -138,4 +138,16 @@ fn ed25519_display() {
         "ssh-ed25519 \
          AAAAC3NzaC1lZDI1NTE5AAAAILaH/l6oa9qIRQp\
          METTMKnfavLYq8++HJVcdXY+PE2Uq");
+}
+
+/// In the openssh format, the kind string "ssh-ed25519" is expected to appear
+/// in two places, once at the beginning of the string, and once encoded at
+/// the beginning of the base64 string. In this test, the base64-encoded one
+/// doesn't match, which should evoke an error.
+#[test]
+fn invalid_ed25519() {
+    let err = ssh_keys::openssh::parse_public_key(
+            &read_file("test-keys/invalid-ed25519.pub")
+        ).unwrap_err();
+    assert!(matches!(err, Error::InvalidFormat));
 }
